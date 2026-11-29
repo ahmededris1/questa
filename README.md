@@ -1,56 +1,69 @@
-# Welcome to your Expo app 👋
+# Questa
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Every lesson can be a quest. Teachers snap a worksheet and get a playable quest; students play it with hints from Nuri the owl; schools see adoption and set AI rules. Teachers don't need a school: independent teachers, tutors and clubs work the same way.
 
-## Get started
+Built with Expo (React Native), so one codebase runs on iPhone, Android and the web.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Scan the QR code with the Camera app (iPhone) or Expo Go (Android).
 
-### Other setup steps
+## Two modes
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+**Demo mode (default).** With no Supabase keys, everything is saved on the phone and a sample school is preloaded. On the welcome screen, tap Student, Teacher or School admin to look around. Demo codes: class `CLS-6A`, school `SCH-NOOR`.
 
-## Learn more
+**Cloud mode.** Real accounts, shared between phones.
 
-To learn more about developing your project with Expo, look at the following resources:
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In Supabase, open **SQL Editor**, paste all of `supabase/schema.sql`, and click **Run**.
+3. For quick testing, turn off **Authentication → Sign In / Providers → Email → Confirm email**. Otherwise people confirm by email before their first sign-in.
+4. Copy `.env.example` to `.env.local` and paste your **Project URL** and **anon public key** from **Project Settings → API**.
+5. Restart `npx expo start`.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## How it's organised
 
-## Join the community
+```
+src/
+  app/                 Screens (file name = route)
+    index.tsx          Welcome
+    auth/              Sign up, sign in
+    onboarding.tsx     First run per role (school optional for teachers)
+    student/           Home, quest map, squad, me
+    teacher/           Home, classes, insights, me
+    admin/             School overview, AI safety rules
+    class/             New class, class detail (code + roster)
+    quest/[id].tsx     The quest player
+    create.tsx         Snap-to-Quest
+    join-class.tsx     Student enters a class code
+    join-school.tsx    Teacher links to a school
+  components/          Shared UI (Button, Text, Card, Field, tabs…)
+  lib/
+    types.ts           Data shapes and the Api interface
+    api/local.ts       On-device backend (demo mode)
+    api/cloud.ts       Supabase backend
+    store.tsx          App state: useApp(), useMe()
+    game.ts            XP, levels, streaks, codes
+  theme/               Colors, fonts, spacing, images (matches the Figma file)
+  data/quests.ts       Question sets for the demo and Snap-to-Quest
+supabase/schema.sql    Tables, security rules, triggers
+```
 
-Join our community of developers creating universal apps.
+Screens only talk to `useApp()`. To change the backend, write another file that matches the `Api` interface in `lib/types.ts`.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## What's next
+
+- **Real camera + AI for Snap-to-Quest.** Today the scan is simulated and uses ready-made question sets. Add `expo-camera`, send the photo to a Supabase Edge Function that calls an AI model, and save the questions it returns.
+- **Teacher review of written answers.** "Show your thinking" questions.
+- **Push reminders** for due quests and streaks (`expo-notifications`).
+- **Store builds** with EAS: `npx eas build` (needs an Apple Developer account for iPhone).
+
+## Checks
+
+```bash
+npm run typecheck
+```
